@@ -1,7 +1,8 @@
-// src/App.jsx (PR #1 — Form Transaksi & Ringkasan Saldo)
+// src/App.jsx (PR #2 — Integrasi TransactionList & Hapus Transaksi)
 import { useState, useEffect } from "react";
 import "./App.css";
 import TransactionForm from "./components/TransactionForm";
+import TransactionList from "./components/TransactionList";
 
 const formatRupiah = (value) =>
   new Intl.NumberFormat("id-ID", {
@@ -36,6 +37,10 @@ function App() {
 
   const handleAddTransaction = (newTx) => {
     setTransactions((prev) => [newTx, ...prev]);
+  };
+
+  const handleDeleteTransaction = (id) => {
+    setTransactions((prev) => prev.filter((t) => t.id !== id));
   };
 
   const totalIncome = transactions
@@ -73,6 +78,14 @@ function App() {
       <section className="kartu">
         <h2>Tambah Transaksi</h2>
         <TransactionForm onAddTransaction={handleAddTransaction} />
+      </section>
+
+      <section className="kartu">
+        <h2>Daftar Transaksi</h2>
+        <TransactionList
+          transactions={transactions}
+          onDeleteTransaction={handleDeleteTransaction}
+        />
       </section>
     </div>
   );
