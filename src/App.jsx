@@ -53,6 +53,7 @@ function App() {
       <header className="header-app">
         <h1>Catatan Keuangan Pribadi</h1>
         <p>Rekap Keuangan Pribadi — Praktikum Web</p>
+
       </header>
 
       <section className="grid-ringkasan">
