@@ -10,30 +10,63 @@ const formatRupiah = (value) =>
 
 function TransactionList({ transactions, onDeleteTransaction }) {
   const [filterType, setFilterType] = useState("Semua");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const query = searchQuery.trim().toLowerCase();
 
   const filtered = transactions.filter((tx) => {
-    if (filterType === "Pemasukan") return tx.type === "Pemasukan";
-    if (filterType === "Pengeluaran") return tx.type === "Pengeluaran";
-    return true;
+    const cocokTipe =
+      filterType === "Pemasukan"
+        ? tx.type === "Pemasukan"
+        : filterType === "Pengeluaran"
+          ? tx.type === "Pengeluaran"
+          : true;
+
+    const cocokCari =
+      query === "" ||
+      tx.title.toLowerCase().includes(query) ||
+      tx.category.toLowerCase().includes(query);
+
+    return cocokTipe && cocokCari;
   });
 
   return (
     <div>
-      <div className="baris">
-        {["Semua", "Pemasukan", "Pengeluaran"].map((tipe) => (
-          <button
-            key={tipe}
-            type="button"
-            className={`tombol tombol-filter ${filterType === tipe ? "aktif" : ""}`}
-            onClick={() => setFilterType(tipe)}
-          >
-            {tipe}
-          </button>
-        ))}
+      <div className="baris" style={{ marginBottom: "12px" }}>
+        <input
+          className="input"
+          type="text"
+          placeholder="Cari keterangan atau kategori transaksi..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+      </div>
+
+      <div
+        className="baris"
+        style={{ justifyContent: "space-between", alignItems: "center" }}
+      >
+        <div className="baris">
+          {["Semua", "Pemasukan", "Pengeluaran"].map((tipe) => (
+            <button
+              key={tipe}
+              type="button"
+              className={`tombol tombol-filter ${filterType === tipe ? "aktif" : ""}`}
+              onClick={() => setFilterType(tipe)}
+            >
+              {tipe}
+            </button>
+          ))}
+        </div>
+        <span style={{ fontSize: "13px", color: "#4b5563" }}>
+          Menampilkan {filtered.length} dari {transactions.length} transaksi
+        </span>
       </div>
 
       {filtered.length === 0 ? (
-        <p className="kosong">Belum ada transaksi pada kategori ini.</p>
+        <p className="kosong">
+          Tidak ada transaksi yang cocok dengan filter atau pencarian.
+        </p>
       ) : (
         <ul className="daftar-transaksi">
           {filtered.map((tx) => (
