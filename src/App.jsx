@@ -1,122 +1,81 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+// src/App.jsx (PR #1 — Form Transaksi & Ringkasan Saldo)
+import { useState, useEffect } from "react";
+import "./App.css";
+import TransactionForm from "./components/TransactionForm";
+
+const formatRupiah = (value) =>
+  new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(value);
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [transactions, setTransactions] = useState(() => {
+    const saved = localStorage.getItem("catatan-keuangan-mandiri-tx");
+    return saved
+      ? JSON.parse(saved)
+      : [
+          {
+            id: 1,
+            title: "Uang saku awal",
+            amount: 500000,
+            type: "Pemasukan",
+            category: "Lainnya",
+            createdAt: "21/12/2026",
+          },
+        ];
+  });
+
+  useEffect(() => {
+    localStorage.setItem(
+      "catatan-keuangan-mandiri-tx",
+      JSON.stringify(transactions),
+    );
+  }, [transactions]);
+
+  const handleAddTransaction = (newTx) => {
+    setTransactions((prev) => [newTx, ...prev]);
+  };
+
+  const totalIncome = transactions
+    .filter((t) => t.type === "Pemasukan")
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  const totalExpense = transactions
+    .filter((t) => t.type === "Pengeluaran")
+    .reduce((sum, t) => sum + t.amount, 0);
+
+  const balance = totalIncome - totalExpense;
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="wadah">
+      <header className="header-app">
+        <h1>Catatan Keuangan Pribadi</h1>
+        <p>Proyek Mandiri Akhir — Spec-Driven Vibe Coding &amp; Git Workflow</p>
+      </header>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      <section className="grid-ringkasan">
+        <div className="kartu">
+          <p className="label-ringkasan">Pemasukan</p>
+          <p className="nilai-ringkasan">{formatRupiah(totalIncome)}</p>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
+        <div className="kartu">
+          <p className="label-ringkasan">Pengeluaran</p>
+          <p className="nilai-ringkasan">{formatRupiah(totalExpense)}</p>
+        </div>
+        <div className="kartu">
+          <p className="label-ringkasan">Saldo Bersih</p>
+          <p className="nilai-ringkasan">{formatRupiah(balance)}</p>
         </div>
       </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <section className="kartu">
+        <h2>Tambah Transaksi</h2>
+        <TransactionForm onAddTransaction={handleAddTransaction} />
+      </section>
+    </div>
+  );
 }
 
-export default App
+export default App;
