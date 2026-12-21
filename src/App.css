@@ -299,3 +299,18 @@ body,
     align-items: flex-start;
   }
 }
+
+#root {
+  width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+}
+
+.wadah {
+  width: 100%;
+  max-width: 920px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
