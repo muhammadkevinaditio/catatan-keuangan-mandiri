@@ -57,7 +57,7 @@ function App() {
     <div className="wadah">
       <header className="header-app">
         <h1>Catatan Keuangan Pribadi</h1>
-        <p>Proyek Mandiri Akhir — Spec-Driven Vibe Coding &amp; Git Workflow</p>
+       <p>Catatan Kas Harian — Deploy Vercel</p>
       </header>
 
       <section className="grid-ringkasan">
